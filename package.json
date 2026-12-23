@@ -1,0 +1,72 @@
+{
+  "name": "bunny",
+  "productName": "Bunny",
+  "version": "1.0.0",
+  "description": "A little desktop companion that reminds you of the few things that matter. Powered by Claude Code.",
+  "main": "main.js",
+  "author": "3AM:ENERGY",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^44.7.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.3amenergy.bunny",
+    "productName": "Bunny",
+    "copyright": "© 2026 3AM:ENERGY",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer.js",
+      "index.html",
+      "prompts.js",
+      "priorities.js",
+      "todos.js",
+      "shared.js",
+      "claude-token.js",
+      "watch-window.ps1",
+      "package.json",
+      "assets/tray.png",
+      "assets/tray@2x.png",
+      "assets/fonts/*"
+    ],
+    "asarUnpack": [
+      "watch-window.ps1"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "Bunny-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Bunny",
+      "runAfterFinish": true,
+      "include": "build/installer.nsh"
+    },
+    "electronLanguages": [
+      "en-US"
+    ],
+    "compression": "maximum",
+    "afterPack": "build/after-pack.js"
+  }
+}

@@ -1,0 +1,177 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Bunny</title>
+  <!-- Everything Bunny shows is inside the app; its window never contacts the internet. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:">
+  <style>
+    @font-face { font-family: 'Space Grotesk'; font-weight: 400; src: url(assets/fonts/space-grotesk-400.woff2) format('woff2'); }
+    @font-face { font-family: 'Space Grotesk'; font-weight: 500; src: url(assets/fonts/space-grotesk-500.woff2) format('woff2'); }
+    @font-face { font-family: 'Space Grotesk'; font-weight: 700; src: url(assets/fonts/space-grotesk-700.woff2) format('woff2'); }
+    :root {
+      --bg: #07080D;
+      --panel: #0F1118;
+      --line: #262a38;
+      --text: #ECECF2;
+      --muted: #8C90A3;
+      --accent: #FF9E8A;
+      --accent-ink: #2A0F0A;
+    }
+    html, body {
+      margin: 0; height: 100%; overflow: hidden;
+      background: transparent;
+      font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
+      user-select: none;
+    }
+    #cv { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+    #bubble {
+      position: absolute; left: 50%; width: 240px; margin-left: -120px; bottom: 200px;
+      max-height: 260px;
+      display: none; flex-direction: column;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      color: var(--text);
+      box-shadow: 0 10px 30px rgba(0,0,0,.45);
+      transform-origin: 50% 100%;
+      animation: pop .18s ease-out;
+    }
+    #bubble.open { display: flex; }
+    #bubble::after {
+      content: ''; position: absolute; bottom: -8px; left: 50%;
+      width: 14px; height: 14px; margin-left: -7px;
+      background: var(--panel);
+      border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+      transform: rotate(45deg);
+    }
+    @keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px 6px 14px;
+      font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
+    }
+    header button {
+      background: none; border: 0; color: var(--muted); font-size: 18px; line-height: 1;
+      cursor: pointer; padding: 2px 4px;
+    }
+    header button:hover { color: var(--text); }
+
+    .pane {
+      flex: 1; overflow-y: auto; padding: 4px 14px 8px;
+      font-size: 12px; line-height: 1.4;
+      user-select: text;
+    }
+    .pane::-webkit-scrollbar { width: 6px; }
+    .pane::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+    .pane .empty { color: var(--muted); margin: 10px 0; }
+    .pane .sub { color: var(--muted); font-size: 11px; margin: 4px 0 6px; }
+
+    #tabs { display: flex; gap: 2px; }
+    #tabs button {
+      font: inherit; font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+      background: none; border: 0; border-radius: 6px; color: var(--muted);
+      cursor: pointer; padding: 3px 7px;
+    }
+    #tabs button:hover { color: var(--text); }
+    #tabs button.on { background: #1A1D29; color: var(--text); }
+    #tabs b { font-weight: 700; color: var(--accent); letter-spacing: 0; }
+    .msg { margin: 6px 0; white-space: pre-wrap; word-wrap: break-word; }
+    .msg.me {
+      margin-left: 28px; padding: 5px 9px; border-radius: 10px;
+      background: var(--accent); color: var(--accent-ink);
+    }
+    .msg.thinking { color: var(--muted); font-style: italic; }
+
+    #chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 12px 8px; }
+    #chips button {
+      font: inherit; font-size: 11px; cursor: pointer;
+      background: #1A1D29; color: var(--text);
+      border: 0; border-radius: 6px; padding: 5px 8px;
+    }
+    #chips button:hover { background: var(--accent); color: var(--accent-ink); }
+
+    form { display: flex; gap: 6px; padding: 0 10px 10px; }
+    input {
+      flex: 1; min-width: 0; font: inherit; font-size: 12px;
+      background: var(--bg); color: var(--text);
+      border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+    form button {
+      font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+      background: var(--accent); color: var(--accent-ink);
+      border: 0; border-radius: 8px; padding: 0 12px;
+    }
+    form button:disabled, input:disabled { opacity: .5; cursor: default; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .actions button {
+      font: inherit; font-size: 11px; cursor: pointer;
+      background: var(--accent); color: var(--accent-ink);
+      border: 0; border-radius: 6px; padding: 4px 8px;
+    }
+    .actions button + button { background: #1A1D29; color: var(--text); }
+    .actions button:disabled { opacity: .45; cursor: default; }
+
+    .hatlist { margin-top: 4px; }
+    .hatrow { display: flex; gap: 6px; align-items: flex-start; padding: 3px 0; border-top: 1px solid var(--line); white-space: normal; }
+    .hatrow span { flex: 1; }
+    .hatrow button { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 14px; line-height: 1; padding: 0 2px; }
+    .hatrow button:hover { color: var(--accent); }
+
+    /* Mad Hatter: the idea input, in the same speech bubble as the chat */
+    #hatForm {
+      position: absolute; left: 50%; width: 230px; margin-left: -115px; bottom: 185px;
+      display: none; padding: 8px; gap: 6px;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.45);
+    }
+    #hatForm.open { display: flex; animation: pop .18s ease-out; }
+    /* the wand sits on a dark key so its colours stand out */
+    #hatForm button {
+      background: #1A1D29; border: 1px solid var(--line); font-size: 15px; padding: 0 10px;
+    }
+    #hatForm button:hover { border-color: var(--accent); background: #232737; }
+    #hatForm::after {
+      content: ''; position: absolute; bottom: -8px; left: 50%;
+      width: 14px; height: 14px; margin-left: -7px;
+      background: var(--panel);
+      border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+      transform: rotate(45deg);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="cv"></canvas>
+
+  <div id="bubble">
+    <header>
+      <nav id="tabs">
+        <button data-tab="chat" class="on">Chat</button>
+        <button data-tab="todo">To do <b id="todoCount"></b></button>
+        <button data-tab="hat">Ideas</button>
+      </nav>
+      <button id="close" title="Close">×</button>
+    </header>
+    <div id="log" class="pane"></div>
+    <div id="todoPane" class="pane" style="display:none"></div>
+    <div id="hatPane" class="pane" style="display:none"></div>
+    <!-- Filled in by renderer.js: the user's own top 3 priorities. -->
+    <div id="chips"></div>
+    <form id="form">
+      <input id="input" placeholder="Ask me anything…" autocomplete="off">
+      <button id="sendBtn" type="submit">Send</button>
+    </form>
+  </div>
+
+  <form id="hatForm" autocomplete="off">
+    <input id="hatInput" maxlength="500" placeholder="Your idea…">
+    <button type="submit" title="Drop it in">🪄</button>
+  </form>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
